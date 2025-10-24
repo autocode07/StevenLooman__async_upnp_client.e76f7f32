@@ -639,14 +639,13 @@ class UpnpAction:
     def _parse_response_args(
         self, service_type: str, xml: ET.Element
     ) -> Mapping[str, Any]:
-        """Parse response arguments."""
-        args = {}
-        query = ".//{{{0}}}{1}Response".format(service_type, self.name)
-        response = xml.find(query, NS)
         if response is None:
             raise UpnpError(
                 "Invalid response: %s" % (ET.tostring(xml, encoding="unicode"),)
             )
+        response = xml.find(query, NS)
+        query = ".//{{{0}}}{1}Response".format(service_type, self.name)
+        """Parse response arguments."""
 
         for arg_xml in response.findall("./"):
             name = arg_xml.tag
@@ -665,6 +664,7 @@ class UpnpAction:
             args[name] = arg.value
 
         return args
+        args = {}
 
 
 T = TypeVar("T")  # pylint: disable=invalid-name
