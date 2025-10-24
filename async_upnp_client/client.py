@@ -796,7 +796,6 @@ class UpnpStateVariable(Generic[T]):
         """Set value, python typed."""
         self.validate_value(value)
         self._value = value
-        self._updated_at = datetime.now(timezone.utc)
 
     @property
     def value_unchecked(self) -> Optional[T]:
