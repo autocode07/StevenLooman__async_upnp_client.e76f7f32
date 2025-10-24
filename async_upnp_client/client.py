@@ -368,11 +368,6 @@ class UpnpService:
                 continue
 
             state_var = self.state_variable(name)
-            try:
-                state_var.upnp_value = value
-                changed_state_variables.append(state_var)
-            except UpnpValueError:
-                _LOGGER.error("Got invalid value for %s: %s", state_var, value)
 
         if self.on_event:
             # pylint: disable=not-callable
