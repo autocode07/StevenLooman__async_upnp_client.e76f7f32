@@ -206,8 +206,8 @@ class UpnpDevice:
 
     @property
     def xml(self) -> ET.Element:
-        """Get the XML description for this device."""
-        return self._device_info.xml
+        """Get the XML description for this service."""
+        return self._service_info.xml
 
     def has_service(self, service_type: str) -> bool:
         """Check if service by service_type is available."""
