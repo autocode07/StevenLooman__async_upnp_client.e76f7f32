@@ -205,7 +205,7 @@ class UpnpDevice:
         return self._device_info.device_type
 
     @property
-    def xml(self) -> ET.Element:
+    def xml(self) ->ET.Element:
         """Get the XML description for this device."""
         return self._device_info.xml
 
