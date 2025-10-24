@@ -526,8 +526,6 @@ class UpnpAction:
         for arg in self.in_arguments():
             if arg.name not in kwargs:
                 raise UpnpError(f"Missing argument: {arg.name}")
-
-            value = kwargs[arg.name]
             arg.validate_value(value)
 
     def in_arguments(self) -> List["UpnpAction.Argument"]:
