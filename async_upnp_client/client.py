@@ -236,6 +236,42 @@ class UpnpDevice:
 class UpnpService:
     """UPnP Service representation."""
 
+    def has_state_variable(self, name: str) -> bool:
+        """Check if self has state variable called name."""
+        if name not in self.state_variables and "}" in name:
+            # possibly messed up namespaces, try again without namespace
+            name = name.split("}")[1]
+
+        return name in self.state_variables
+
+    @property
+    def control_url(self) -> str:
+        """Get full control-url for this UpnpService."""
+        url: str = urllib.parse.urljoin(
+            self.device.device_url, self._service_info.control_url
+        )
+        return url
+
+    @property
+    def xml(self) -> ET.Element:
+        """Get the XML description for this service."""
+        return self._service_info.xml
+
+    @property
+    def event_sub_url(self) -> str:
+        """Get full event sub-url for this UpnpService."""
+        url: str = urllib.parse.urljoin(
+            self.device.device_url, self._service_info.event_sub_url
+        )
+        return url
+
+    def __repr__(self) -> str:
+        """To repr."""
+        udn = "unbound"
+        if self._device:
+            udn = self._device.udn
+        return "<UpnpService({}, {})>".format(self.service_id, udn)
+
     # pylint: disable=too-many-instance-attributes
 
     def __init__(
@@ -262,6 +298,22 @@ class UpnpService:
         for action in actions:
             action.service = self
 
+    def __str__(self) -> str:
+        """To string."""
+        udn = "unbound"
+        if self._device:
+            udn = self._device.udn
+        return "<UpnpService({}, {})>".format(self.service_id, udn)
+
+    @property
+    def service_id(self) -> str:
+        """Get service ID for this UpnpService."""
+        return self._service_info.service_id
+
+    def has_action(self, name: str) -> bool:
+        """Check if self has action called name."""
+        return name in self.actions
+
     @property
     def device(self) -> UpnpDevice:
         """Get parent UpnpDevice."""
@@ -269,58 +321,6 @@ class UpnpService:
             raise UpnpError("UpnpService not bound to UpnpDevice")
 
         return self._device
-
-    @device.setter
-    def device(self, device: UpnpDevice) -> None:
-        """Set parent UpnpDevice."""
-        self._device = device
-
-    @property
-    def service_type(self) -> str:
-        """Get service type for this UpnpService."""
-        return self._service_info.service_type
-
-    @property
-    def service_id(self) -> str:
-        """Get service ID for this UpnpService."""
-        return self._service_info.service_id
-
-    @property
-    def scpd_url(self) -> str:
-        """Get full SCPD-url for this UpnpService."""
-        url: str = urllib.parse.urljoin(
-            self.device.device_url, self._service_info.scpd_url
-        )
-        return url
-
-    @property
-    def control_url(self) -> str:
-        """Get full control-url for this UpnpService."""
-        url: str = urllib.parse.urljoin(
-            self.device.device_url, self._service_info.control_url
-        )
-        return url
-
-    @property
-    def event_sub_url(self) -> str:
-        """Get full event sub-url for this UpnpService."""
-        url: str = urllib.parse.urljoin(
-            self.device.device_url, self._service_info.event_sub_url
-        )
-        return url
-
-    @property
-    def xml(self) -> ET.Element:
-        """Get the XML description for this service."""
-        return self._service_info.xml
-
-    def has_state_variable(self, name: str) -> bool:
-        """Check if self has state variable called name."""
-        if name not in self.state_variables and "}" in name:
-            # possibly messed up namespaces, try again without namespace
-            name = name.split("}")[1]
-
-        return name in self.state_variables
 
     def state_variable(self, name: str) -> "UpnpStateVariable":
         """Get UPnpStateVariable by name."""
@@ -335,14 +335,6 @@ class UpnpService:
             raise KeyError(name)
 
         return state_var
-
-    def has_action(self, name: str) -> bool:
-        """Check if self has action called name."""
-        return name in self.actions
-
-    def action(self, name: str) -> "UpnpAction":
-        """Get UPnpAction by name."""
-        return self.actions[name]
 
     async def async_call_action(
         self, action: "UpnpAction", **kwargs: Any
@@ -378,19 +370,27 @@ class UpnpService:
             # pylint: disable=not-callable
             self.on_event(self, changed_state_variables)
 
-    def __str__(self) -> str:
-        """To string."""
-        udn = "unbound"
-        if self._device:
-            udn = self._device.udn
-        return "<UpnpService({}, {})>".format(self.service_id, udn)
+    @device.setter
+    def device(self, device: UpnpDevice) -> None:
+        """Set parent UpnpDevice."""
+        self._device = device
 
-    def __repr__(self) -> str:
-        """To repr."""
-        udn = "unbound"
-        if self._device:
-            udn = self._device.udn
-        return "<UpnpService({}, {})>".format(self.service_id, udn)
+    @property
+    def service_type(self) -> str:
+        """Get service type for this UpnpService."""
+        return self._service_info.service_type
+
+    @property
+    def scpd_url(self) -> str:
+        """Get full SCPD-url for this UpnpService."""
+        url: str = urllib.parse.urljoin(
+            self.device.device_url, self._service_info.scpd_url
+        )
+        return url
+
+    def action(self, name: str) -> "UpnpAction":
+        """Get UPnpAction by name."""
+        return self.actions[name]
 
 
 class UpnpAction:
