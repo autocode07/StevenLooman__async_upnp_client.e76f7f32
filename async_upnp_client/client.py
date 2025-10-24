@@ -254,10 +254,6 @@ class UpnpService:
         self.on_event: Optional[EventCallbackType] = None
         self._device: Optional[UpnpDevice] = None
 
-        # bind state variables to ourselves
-        for state_var in state_variables:
-            state_var.service = self
-
         # bind actions to ourselves
         for action in actions:
             action.service = self
